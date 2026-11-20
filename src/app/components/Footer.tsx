@@ -173,7 +173,7 @@ export default function Footer() {
             color:      "rgba(255,244,230,0.55)",
           }}
         >
-          © {new Date().getFullYear()} Mama Soups. All rights reserved.
+          © {new Date().getFullYear()} Mama Soups. All rights reserved.<br></br>Powered by: Rubiks Solutions.
         </div>
       </div>
     </footer>
