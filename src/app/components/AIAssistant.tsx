@@ -21,10 +21,10 @@ const QUICK_REPLIES = [
   "Are you open today?",
 ];
 
-// ── Pop-up settings ──
-const AUTO_OPEN_DELAY_MS = 3000;  // time to wait after the page loads (3000 = 3 seconds)
-const OPEN_ON_PHONES     = true;  // true  = the chat opens by itself on phones too
-                                  // false = phones get a small greeting bubble instead
+// ── Greeting bubble settings ──
+const GREETING        = "Assalam o Alaikum! 👋";
+const BUBBLE_DELAY_MS = 2000;  // wait before the bubble appears (2000 = 2 seconds)
+const BUBBLE_STAY_MS  = 8000;  // how long it stays before it hides itself
 
 const orangeGradient = "linear-gradient(135deg, #F97316, #EA580C)";
 
@@ -40,34 +40,42 @@ export default function AIAssistant(_props: { menuItems?: unknown }) {
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  // Greet visitors with a small bubble, once per visit
-    // Pop the chat open by itself, once per visit
+  // Greet visitors with a small speech bubble, once per visit.
+  // The chat window only opens when the visitor clicks.
   useEffect(() => {
+    const root = document.documentElement;
+    let showTimer: ReturnType<typeof setTimeout> | undefined;
     let hideTimer: ReturnType<typeof setTimeout> | undefined;
 
-    const openTimer = setTimeout(() => {
+    const greet = () => {
       try {
-        if (sessionStorage.getItem("mamaGreeted")) return;
-        sessionStorage.setItem("mamaGreeted", "1");
+        if (sessionStorage.getItem("mamaBubble")) return;
+        sessionStorage.setItem("mamaBubble", "1");
       } catch {
         // storage blocked: still greet the visitor
       }
+      setShowTeaser(true);
+      hideTimer = setTimeout(() => setShowTeaser(false), BUBBLE_STAY_MS);
+    };
 
-      const isPhone = window.innerWidth < 640;
+    // If the New Year intro is playing, wait until it has finished
+    const introPlaying = () =>
+      document.querySelector(".ny-intro") !== null && root.dataset.nyIntro !== "off";
 
-      if (isPhone && !OPEN_ON_PHONES) {
-        // Phones: small bubble that hides itself after 14 seconds
-        setShowTeaser(true);
-        hideTimer = setTimeout(() => setShowTeaser(false), 14000);
-      } else {
-        // Everyone else: open the full chat window
-        setIsOpen(true);
-      }
-    }, AUTO_OPEN_DELAY_MS);
+    const start = () => {
+      if (introPlaying()) return;
+      watcher.disconnect();
+      showTimer = setTimeout(greet, BUBBLE_DELAY_MS);
+    };
+
+    const watcher = new MutationObserver(start);
+    watcher.observe(root, { attributes: true, attributeFilter: ["data-ny-intro"] });
+    start();
 
     return () => {
-      clearTimeout(openTimer);
-      if (hideTimer) clearTimeout(hideTimer);
+      watcher.disconnect();
+      clearTimeout(showTimer);
+      clearTimeout(hideTimer);
     };
   }, []);
 
@@ -125,65 +133,76 @@ export default function AIAssistant(_props: { menuItems?: unknown }) {
 
   return (
     <>
-      {/* ── Greeting bubble ── */}
+      {/* ── Small greeting bubble ── */}
       <AnimatePresence>
         {showTeaser && !isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 12, scale: 0.95 }}
+            initial={{ opacity: 0, y: 10, scale: 0.7 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.95 }}
+            exit={{ opacity: 0, y: 10, scale: 0.7 }}
+            transition={{ type: "spring", stiffness: 380, damping: 22 }}
             style={{
-              position:     "fixed",
-              right:        "24px",
-              bottom:       "96px",
-              zIndex:       60,
-              width:        "min(270px, calc(100vw - 48px))",
-              padding:      "14px 16px",
-              borderRadius: "20px 20px 6px 20px",
-              background:   "white",
-              border:       "1px solid rgba(249,115,22,0.35)",
-              boxShadow:    "0 14px 36px rgba(61,47,29,0.25)",
+              position:        "fixed",
+              right:           "24px",
+              bottom:          "98px",
+              zIndex:          60,
+              display:         "flex",
+              alignItems:      "center",
+              borderRadius:    "18px",
+              background:      "white",
+              border:          "1px solid rgba(249,115,22,0.35)",
+              boxShadow:       "0 8px 22px rgba(61,47,29,0.2)",
+              transformOrigin: "bottom right",
             }}
           >
+            <button
+              type="button"
+              onClick={openChat}
+              style={{
+                padding:    "10px 4px 10px 14px",
+                background: "none",
+                border:     "none",
+                color:      "#222",
+                fontSize:   "14px",
+                fontWeight: 600,
+                whiteSpace: "nowrap",
+                cursor:     "pointer",
+              }}
+            >
+              {GREETING}
+            </button>
+
             <button
               type="button"
               onClick={() => setShowTeaser(false)}
               aria-label="Close greeting"
               style={{
-                position:   "absolute",
-                top:        "8px",
-                right:      "10px",
+                display:    "flex",
+                padding:    "10px 12px 10px 6px",
                 background: "none",
                 border:     "none",
                 color:      "#9a9189",
                 cursor:     "pointer",
               }}
             >
-              <X size={14} />
+              <X size={13} />
             </button>
 
-            <p style={{ fontSize: "13px", lineHeight: 1.5, color: "#222", paddingRight: "14px" }}>
-              Assalam o Alaikum! 👋 Hungry? Tell me what you&apos;re in the mood
-              for and I&apos;ll pick the perfect soup, fries or puri for you!
-            </p>
-
-            <button
-              type="button"
-              onClick={openChat}
+            {/* little tail pointing at the chat button */}
+            <span
+              aria-hidden="true"
               style={{
-                marginTop:    "10px",
-                padding:      "8px 16px",
-                borderRadius: "999px",
-                border:       "none",
-                background:   orangeGradient,
-                color:        "white",
-                fontSize:     "12px",
-                fontWeight:   700,
-                cursor:       "pointer",
+                position:     "absolute",
+                right:        "24px",
+                bottom:       "-6px",
+                width:        "11px",
+                height:       "11px",
+                background:   "white",
+                borderRight:  "1px solid rgba(249,115,22,0.35)",
+                borderBottom: "1px solid rgba(249,115,22,0.35)",
+                transform:    "rotate(45deg)",
               }}
-            >
-              Chat with us 🍜
-            </button>
+            />
           </motion.div>
         )}
       </AnimatePresence>
