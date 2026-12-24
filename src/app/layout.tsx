@@ -3,6 +3,8 @@ import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import NavbarWrapper from "./components/NavbarWrapper";
 import StoreStatusBanner from "./components/StoreStatusBanner";
+import NewYearIntro from "./components/NewYearIntro";
+
 
 export const metadata: Metadata = {
   title: "Mama Soups | Best Soups in Karachi | Order Online",

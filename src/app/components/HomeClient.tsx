@@ -16,6 +16,7 @@ import { useCartStore } from "@/store/cartStore";
 import type { CartStore } from "@/store/cartStore";
 import toast from "react-hot-toast";
 import AIAssistant from "./AIAssistant";
+import FestiveBanner from "./FestiveBanner";
 
 
 interface Food {
@@ -84,6 +85,7 @@ export default function HomeClient({
         className="mx-auto flex w-full max-w-7xl flex-col items-center px-4 pb-16 pt-32.5 sm:px-8 sm:pt-35 lg:px-12"
         style={{ paddingTop: "130px", marginInline: "auto" }}
       >
+        <FestiveBanner />
         {/* HERO */}
           <section className="w-full pt-10 pb-6 sm:pt-14 sm:pb-10">
           <div

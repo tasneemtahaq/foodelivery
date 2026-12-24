@@ -4,6 +4,7 @@ import { unstable_noStore as noStore } from "next/cache";
 import  Footer  from "./components/Footer";
 
 
+
 export default async function Home() {
   noStore();
 
@@ -42,6 +43,7 @@ export default async function Home() {
 
   return (
     <>
+    
     <HomeClient
       featuredFoods={featuredFoods}
       categories={categories} />
